@@ -12,7 +12,12 @@
   ];
   var key = 'vexa-preview-modules-v1';
   var saved = {};
-  try { saved = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (e) { saved = {}; }
+  try {
+    var restored = JSON.parse(localStorage.getItem(key));
+    if (restored !== null && typeof restored === 'object' && !Array.isArray(restored)) {
+      saved = restored;
+    }
+  } catch (e) {}
   var activeFilter = 'all';
   var grid = document.getElementById('module-grid');
   var search = document.getElementById('search');
@@ -32,7 +37,16 @@
     document.querySelectorAll('.filter').forEach(function (button) { button.classList.toggle('active', button.dataset.filter === activeFilter); });
     document.querySelectorAll('[data-view]').forEach(function (link) { link.classList.toggle('active', link.dataset.view === activeFilter); });
   }
-  grid.addEventListener('click', function (event) { var button = event.target.closest('[data-id]'); if (!button) return; var id = button.dataset.id; saved[id] = !saved[id]; save(); render(); });
+  grid.addEventListener('click', function (event) {
+    var button = event.target.closest('[data-id]');
+    if (!button) return;
+    var id = button.dataset.id;
+    var hadFocus = document.activeElement === button;
+    saved[id] = !saved[id];
+    save();
+    render();
+    if (hadFocus) grid.querySelector('[data-id="' + id + '"]').focus();
+  });
   document.querySelectorAll('.filter').forEach(function (button) { button.addEventListener('click', function () { activeFilter = button.dataset.filter; render(); }); });
   document.querySelectorAll('[data-view]').forEach(function (link) { link.addEventListener('click', function () { activeFilter = link.dataset.view; search.value = ''; render(); }); });
   search.addEventListener('input', render);
